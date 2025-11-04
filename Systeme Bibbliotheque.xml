@@ -1,0 +1,345 @@
+<!-- Filename: types-communs.xsd -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://example.org/biblio/types"
+           xmlns:tns="http://example.org/biblio/types"
+           elementFormDefault="qualified">
+
+  <!-- ISBN: XXX-X-XXXX-XXXX-X -->
+  <xs:simpleType name="ISBNType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\d{3}-\d-\d{4}-\d{4}-\d"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Email (simple validation) -->
+  <xs:simpleType name="EmailType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Matricule étudiant ETU-XXXXX -->
+  <xs:simpleType name="MatriculeType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="ETU-\d{5}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Numéro emprunt EMP-XXXXXX -->
+  <xs:simpleType name="EmpruntNumType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="EMP-\d{6}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Langue -->
+  <xs:simpleType name="LangType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="fr"/>
+      <xs:enumeration value="en"/>
+      <xs:enumeration value="ar"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Catégorie -->
+  <xs:simpleType name="CategoryType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Informatique"/>
+      <xs:enumeration value="Mathématiques"/>
+      <xs:enumeration value="Physique"/>
+      <xs:enumeration value="Littérature"/>
+      <xs:enumeration value="Histoire"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Année de publication (1500..année courante = 2025) -->
+  <xs:simpleType name="YearType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="1500"/>
+      <xs:maxInclusive value="2025"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Niveau étudiant -->
+  <xs:simpleType name="NiveauType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="L1"/>
+      <xs:enumeration value="L2"/>
+      <xs:enumeration value="L3"/>
+      <xs:enumeration value="M1"/>
+      <xs:enumeration value="M2"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Statut emprunt -->
+  <xs:simpleType name="StatutEmpruntType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EnCours"/>
+      <xs:enumeration value="Retourné"/>
+      <xs:enumeration value="EnRetard"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <!-- Nombre d'exemplaires 0..100 -->
+  <xs:simpleType name="ExemplairesType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="100"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+</xs:schema>
+
+
+
+<!-- Filename: bibliotheque.xsd -->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns:types="http://example.org/biblio/types"
+           targetNamespace="http://example.org/biblio"
+           xmlns="http://example.org/biblio"
+           elementFormDefault="qualified">
+
+  <xs:import namespace="http://example.org/biblio/types" schemaLocation="types-communs.xsd"/>
+
+  <!-- Livre -->
+  <xs:complexType name="LivreType">
+    <xs:sequence>
+      <xs:element name="ISBN" type="types:ISBNType"/>
+      <xs:element name="Titre" type="xs:string">
+        <xs:annotation>
+          <xs:documentation>3 à 200 caractères</xs:documentation>
+        </xs:annotation>
+      </xs:element>
+      <xs:element name="Auteurs">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="Auteur" type="xs:string" minOccurs="1" maxOccurs="5">
+              <xs:annotation><xs:documentation>2 à 100 caractères</xs:documentation></xs:annotation>
+            </xs:element>
+          </xs:sequence>
+        </xs:complexType>
+      </xs:element>
+      <xs:element name="Editeur" type="xs:string"/>
+      <xs:element name="Annee" type="types:YearType"/>
+      <xs:element name="Categorie" type="types:CategoryType"/>
+      <xs:element name="Exemplaires" type="types:ExemplairesType"/>
+    </xs:sequence>
+    <xs:attribute name="langue" type="types:LangType" use="required"/>
+  </xs:complexType>
+
+  <!-- Catalogue: liste de livres (min 1) -->
+  <xs:element name="catalogue">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="livre" type="LivreType" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Étudiant -->
+  <xs:complexType name="EtudiantType">
+    <xs:sequence>
+      <xs:element name="Matricule" type="types:MatriculeType"/>
+      <xs:element name="Nom" type="xs:string"/>
+      <xs:element name="Prenom" type="xs:string"/>
+      <xs:element name="Email" type="types:EmailType"/>
+      <xs:element name="Filiere" type="xs:string"/>
+      <xs:element name="Niveau" type="types:NiveauType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="etudiants">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="etudiant" type="EtudiantType" minOccurs="1" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Emprunt -->
+  <xs:complexType name="EmpruntType">
+    <xs:sequence>
+      <xs:element name="NumEmprunt" type="types:EmpruntNumType"/>
+      <xs:element name="ISBN" type="types:ISBNType"/>
+      <xs:element name="MatriculeEtudiant" type="types:MatriculeType"/>
+      <xs:element name="DateEmprunt" type="xs:date"/>
+      <xs:element name="DateRetourPrev" type="xs:date"/>
+      <xs:element name="Statut" type="types:StatutEmpruntType"/>
+    </xs:sequence>
+  </xs:complexType>
+
+  <xs:element name="emprunts">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="emprunt" type="EmpruntType" minOccurs="0" maxOccurs="unbounded"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <!-- Racine bibliotheque (optionnel) -->
+  <xs:element name="bibliotheque">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="catalogue"/>
+        <xs:element ref="etudiants"/>
+        <xs:element ref="emprunts"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
+
+
+
+<!-- Filename: catalogue.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<catalogue xmlns="http://example.org/biblio"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xsi:schemaLocation="http://example.org/biblio bibliotheque.xsd">
+
+  <livre langue="fr">
+    <ISBN>978-1-2345-6789-7</ISBN>
+    <Titre>Introduction à l'algorithmique</Titre>
+    <Auteurs>
+      <Auteur>Jean Dupont</Auteur>
+    </Auteurs>
+    <Editeur>Presses Universitaires</Editeur>
+    <Annee>2018</Annee>
+    <Categorie>Informatique</Categorie>
+    <Exemplaires>5</Exemplaires>
+  </livre>
+
+  <livre langue="en">
+    <ISBN>012-3-4567-8901-2</ISBN>
+    <Titre>Linear Algebra Essentials</Titre>
+    <Auteurs>
+      <Auteur>Alice Smith</Auteur>
+      <Auteur>Bob Johnson</Auteur>
+    </Auteurs>
+    <Editeur>Academic Press</Editeur>
+    <Annee>2020</Annee>
+    <Categorie>Mathématiques</Categorie>
+    <Exemplaires>3</Exemplaires>
+  </livre>
+
+  <livre langue="fr">
+    <ISBN>123-4-5678-9101-3</ISBN>
+    <Titre>Physique pour débutants</Titre>
+    <Auteurs>
+      <Auteur>Fatou Ndiaye</Auteur>
+    </Auteurs>
+    <Editeur>Savoir+</Editeur>
+    <Annee>2015</Annee>
+    <Categorie>Physique</Categorie>
+    <Exemplaires>4</Exemplaires>
+  </livre>
+
+  <livre langue="ar">
+    <ISBN>999-1-0000-1111-4</ISBN>
+    <Titre>مختصر في الأدب العربي</Titre>
+    <Auteurs>
+      <Auteur>Ahmed Alami</Auteur>
+    </Auteurs>
+    <Editeur>دار النشر</Editeur>
+    <Annee>2010</Annee>
+    <Categorie>Littérature</Categorie>
+    <Exemplaires>2</Exemplaires>
+  </livre>
+
+  <livre langue="fr">
+    <ISBN>321-2-1111-2222-5</ISBN>
+    <Titre>Histoire générale</Titre>
+    <Auteurs>
+      <Auteur>Marie Lacoste</Auteur>
+      <Auteur>Paul Martin</Auteur>
+    </Auteurs>
+    <Editeur>Historica</Editeur>
+    <Annee>2005</Annee>
+    <Categorie>Histoire</Categorie>
+    <Exemplaires>6</Exemplaires>
+  </livre>
+
+</catalogue>
+
+
+
+<!-- Filename: etudiants.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<etudiants xmlns="http://example.org/biblio"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://example.org/biblio bibliotheque.xsd">
+
+  <etudiant>
+    <Matricule>ETU-00001</Matricule>
+    <Nom>Diallo</Nom>
+    <Prenom>Omar</Prenom>
+    <Email>omar.diallo@example.com</Email>
+    <Filiere>Informatique</Filiere>
+    <Niveau>L2</Niveau>
+  </etudiant>
+
+  <etudiant>
+    <Matricule>ETU-00002</Matricule>
+    <Nom>Ndour</Nom>
+    <Prenom>Seynabou</Prenom>
+    <Email>seynabou.ndour@example.edu</Email>
+    <Filiere>Mathématiques</Filiere>
+    <Niveau>L3</Niveau>
+  </etudiant>
+
+  <etudiant>
+    <Matricule>ETU-00003</Matricule>
+    <Nom>Sow</Nom>
+    <Prenom>Mamadou</Prenom>
+    <Email>m.sow@example.com</Email>
+    <Filiere>Physique</Filiere>
+    <Niveau>L1</Niveau>
+  </etudiant>
+
+  <etudiant>
+    <Matricule>ETU-00004</Matricule>
+    <Nom>Ba</Nom>
+    <Prenom>Awa</Prenom>
+    <Email>awa.ba@example.org</Email>
+    <Filiere>Littérature</Filiere>
+    <Niveau>M1</Niveau>
+  </etudiant>
+
+</etudiants>
+
+
+
+<!-- Filename: emprunts.xml -->
+<?xml version="1.0" encoding="UTF-8"?>
+<emprunts xmlns="http://example.org/biblio"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://example.org/biblio bibliotheque.xsd">
+
+  <emprunt>
+    <NumEmprunt>EMP-000001</NumEmprunt>
+    <ISBN>978-1-2345-6789-7</ISBN>
+    <MatriculeEtudiant>ETU-00001</MatriculeEtudiant>
+    <DateEmprunt>2025-10-15</DateEmprunt>
+    <DateRetourPrev>2025-10-29</DateRetourPrev>
+    <Statut>Retourné</Statut>
+  </emprunt>
+
+  <emprunt>
+    <NumEmprunt>EMP-000002</NumEmprunt>
+    <ISBN>012-3-4567-8901-2</ISBN>
+    <MatriculeEtudiant>ETU-00002</MatriculeEtudiant>
+    <DateEmprunt>2025-10-20</DateEmprunt>
+    <DateRetourPrev>2025-11-03</DateRetourPrev>
+    <Statut>EnCours</Statut>
+  </emprunt>
+
+  <emprunt>
+    <NumEmprunt>EMP-000003</NumEmprunt>
+    <ISBN>321-2-1111-2222-5</ISBN>
+    <MatriculeEtudiant>ETU-00003</MatriculeEtudiant>
+    <DateEmprunt>2025-09-01</DateEmprunt>
+    <DateRetourPrev>2025-09-15</DateRetourPrev>
+    <Statut>EnRetard</Statut>
+  </emprunt>
+
+</emprunts>

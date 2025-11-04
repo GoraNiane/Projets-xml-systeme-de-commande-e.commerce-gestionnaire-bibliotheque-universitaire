@@ -1,0 +1,82 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://example.org/ecommerce/types"
+           xmlns:tns="http://example.org/ecommerce/types"
+           elementFormDefault="qualified">
+  <xs:simpleType name="ProduitRefType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="PROD-\d{5}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ClientIDType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="CLI-\d{6}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="PrixType">
+    <xs:restriction base="xs:decimal">
+      <xs:minInclusive value="100"/>
+      <xs:maxInclusive value="10000000"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="StockType">
+    <xs:restriction base="xs:integer">
+      <xs:minInclusive value="0"/>
+      <xs:maxInclusive value="1000"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TelephoneSNType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="\+221\s?\d{2}\s?\d{3}\s?\d{2}\s?\d{2}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="EmailType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CategorieType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Smartphone"/>
+      <xs:enumeration value="Ordinateur"/>
+      <xs:enumeration value="Tablette"/>
+      <xs:enumeration value="Accessoire"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="TypeClientType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="Particulier"/>
+      <xs:enumeration value="Entreprise"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="ModePaiementType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="CarteBancaire"/>
+      <xs:enumeration value="MobileMoney"/>
+      <xs:enumeration value="Especes"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="StatutCmdType">
+    <xs:restriction base="xs:string">
+      <xs:enumeration value="EnAttente"/>
+      <xs:enumeration value="Validee"/>
+      <xs:enumeration value="Expedie"/>
+      <xs:enumeration value="Livree"/>
+      <xs:enumeration value="Annulee"/>
+    </xs:restriction>
+  </xs:simpleType>
+
+  <xs:simpleType name="CommandeNumType">
+    <xs:restriction base="xs:string">
+      <xs:pattern value="CMD-\d{8}-\d{4}"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>
